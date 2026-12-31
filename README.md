@@ -8,12 +8,6 @@
 
 ---
 
-### Features
-
-* Automatically creates a virtual **`MicMic (Celular)`** microphone on PipeWire / PulseAudio.
-* Real-time audio streaming over **HTTPS + WebSocket** with no mobile app installation required.
-* In-browser audio processing: **Noise Gate**, **Voice Filter**, **3-Band EQ**, **Pitch Shifter**, **Clipping** alert, and laptop headphone monitoring.
-
 ### Interface
 
 <p align="center">
