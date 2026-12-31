@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -383,27 +383,27 @@
   <main class="card">
     <header class="top-bar">
       <h1>MicMic</h1>
-      <button id="helpBtn" class="help-btn" type="button" aria-label="Tutorial e ajuda">?</button>
+      <button id="helpBtn" class="help-btn" type="button" aria-label="Help and tutorial">?</button>
     </header>
 
     <div class="status-row">
-      <div id="statusBadge" class="status disconnected">Desconectado</div>
+      <div id="statusBadge" class="status disconnected">Disconnected</div>
       <div id="pingBadge" class="ping-badge">-- ms</div>
     </div>
 
-    <div class="meter-wrap" aria-label="Nível do microfone">
+    <div class="meter-wrap" aria-label="Microphone level">
       <div id="meterBar" class="meter-bar"></div>
-      <div id="gateMarker" class="gate-marker" title="Limite do Noise Gate"></div>
+      <div id="gateMarker" class="gate-marker" title="Noise Gate threshold"></div>
     </div>
 
     <div class="controls">
-      <button id="toggleBtn" class="btn primary" type="button">Conectar Microfone</button>
-      <button id="muteBtn" class="btn secondary" type="button" disabled>Mutar</button>
+      <button id="toggleBtn" class="btn primary" type="button">Connect Microphone</button>
+      <button id="muteBtn" class="btn secondary" type="button" disabled>Mute</button>
     </div>
 
     <div class="slider-group">
       <div class="slider-label">
-        <span>Ganho</span>
+        <span>Gain</span>
         <span id="gainValue">100%</span>
       </div>
       <input id="gainSlider" type="range" min="0" max="200" value="100">
@@ -417,98 +417,98 @@
       <input id="gateSlider" type="range" min="0" max="100" value="20">
     </div>
 
-    <div class="toggles" aria-label="Filtros de áudio">
+    <div class="toggles" aria-label="Audio filters">
       <label class="toggle-item">
-        <span>Filtro de Voz (120Hz–6.5kHz)</span>
+        <span>Voice Filter (120Hz–6.5kHz)</span>
         <input id="voiceFilterToggle" type="checkbox" checked>
       </label>
       <label class="toggle-item">
-        <span>Supressão de Ruído</span>
+        <span>Noise Suppression</span>
         <input id="nsToggle" type="checkbox" checked>
       </label>
       <label class="toggle-item">
-        <span>Ganho Automático (AGC)</span>
+        <span>Auto Gain Control (AGC)</span>
         <input id="agcToggle" type="checkbox">
       </label>
     </div>
 
     <div class="eq-box">
-      <div class="eq-title">Timbre, EQ e Tom (Pitch)</div>
+      <div class="eq-title">Tone, EQ & Pitch</div>
       <div class="eq-grid">
         <div class="eq-col">
-          <span>Graves</span>
+          <span>Bass</span>
           <input id="bassSlider" type="range" min="-12" max="12" value="0">
           <span id="bassValue">0 dB</span>
         </div>
         <div class="eq-col">
-          <span>Médios</span>
+          <span>Mid</span>
           <input id="midSlider" type="range" min="-12" max="12" value="0">
           <span id="midValue">0 dB</span>
         </div>
         <div class="eq-col">
-          <span>Agudos</span>
+          <span>Treble</span>
           <input id="trebleSlider" type="range" min="-12" max="12" value="0">
           <span id="trebleValue">0 dB</span>
         </div>
       </div>
       <div class="slider-group">
         <div class="slider-label">
-          <span>Tom da voz (Pitch)</span>
+          <span>Voice Pitch</span>
           <span id="pitchValue">Normal</span>
         </div>
         <input id="pitchSlider" type="range" min="-6" max="6" value="0" step="1">
       </div>
     </div>
 
-    <button id="monitorBtn" class="btn monitor-btn" type="button" disabled>Ouvir minha voz</button>
-    <button id="resetBtn" class="btn reset-btn" type="button">Restaurar padrões</button>
+    <button id="monitorBtn" class="btn monitor-btn" type="button" disabled>Listen to my voice</button>
+    <button id="resetBtn" class="btn reset-btn" type="button">Reset to defaults</button>
   </main>
 
   <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
     <div class="modal">
       <div class="modal-header">
-        <h2 id="modalTitle">Como usar o MicMic</h2>
-        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Fechar">×</button>
+        <h2 id="modalTitle">How to use MicMic</h2>
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close">×</button>
       </div>
       <div class="modal-body">
         <div class="help-item">
-          <strong>Conectar / Mutar</strong>
-          <p>Inicia o envio de áudio para o notebook ou silencia sua voz rapidamente sem desconectar.</p>
+          <strong>Connect / Mute</strong>
+          <p>Starts streaming audio to your laptop or quickly mutes your voice without disconnecting.</p>
         </div>
         <div class="help-item">
-          <strong>Barra de Nível e Ping (ms)</strong>
-          <p>Mostra o volume captado em tempo real e o atraso da rede Wi-Fi até o notebook.</p>
+          <strong>Level Bar & Ping (ms)</strong>
+          <p>Shows the captured volume in real time and the Wi-Fi latency to your laptop.</p>
         </div>
         <div class="help-item">
-          <strong>Ganho</strong>
-          <p>Aumenta ou diminui o volume do microfone (100% é o padrão).</p>
+          <strong>Gain</strong>
+          <p>Increases or decreases microphone volume (100% is the default).</p>
         </div>
         <div class="help-item">
-          <strong>Noise Gate (tracinho branco)</strong>
-          <p>Corta o som abaixo do marcador branco. Fique em silêncio e ajuste o marcador logo acima do ruído do ambiente.</p>
+          <strong>Noise Gate (white marker)</strong>
+          <p>Cuts audio below the white marker. Stay silent and place the marker just above background noise.</p>
         </div>
         <div class="help-item">
-          <strong>Filtro de Voz (120Hz–6.5kHz)</strong>
-          <p>Remove graves de vento/ventilador, suaviza picos de volume e realça a clareza da fala.</p>
+          <strong>Voice Filter (120Hz–6.5kHz)</strong>
+          <p>Cuts low-end fan/wind rumble, smooths volume peaks, and boosts vocal clarity.</p>
         </div>
         <div class="help-item">
-          <strong>Supressão de Ruído</strong>
-          <p>Usa o filtro nativo do celular para reduzir barulhos constantes de fundo.</p>
+          <strong>Noise Suppression</strong>
+          <p>Uses your phone's built-in filter to reduce steady background noise.</p>
         </div>
         <div class="help-item">
-          <strong>Ganho Automático (AGC)</strong>
-          <p>Sobe o volume sozinho quando você fala baixo, mas pode amplificar ruído do ambiente (recomendado deixar desligado).</p>
+          <strong>Auto Gain Control (AGC)</strong>
+          <p>Boosts volume automatically when speaking softly, but may amplify room noise (recommended off).</p>
         </div>
         <div class="help-item">
-          <strong>Timbre, EQ e Tom (Pitch)</strong>
-          <p>Ajusta Graves, Médios e Agudos da sua voz, e permite deixar o tom mais grave ou mais agudo. Se o ping ficar vermelho com "CLIP", reduza o Ganho.</p>
+          <strong>Tone, EQ & Pitch</strong>
+          <p>Adjusts Bass, Mid, and Treble, and lets you shift your voice lower or higher. If the ping badge flashes red "CLIP!", lower Gain.</p>
         </div>
         <div class="help-item">
-          <strong>Ouvir minha voz</strong>
-          <p>Ativa o retorno da sua voz no fone do notebook para você testar e ajustar o áudio.</p>
+          <strong>Listen to my voice</strong>
+          <p>Routes your voice to your laptop headphones so you can test and fine-tune your audio.</p>
         </div>
       </div>
-      <button id="modalOkBtn" class="btn primary modal-ok" type="button">Entendi</button>
+      <button id="modalOkBtn" class="btn primary modal-ok" type="button">Got it</button>
     </div>
   </div>
 
@@ -748,7 +748,7 @@
     function updateGate() {
       const pct = Number(gateSlider.value);
       gateThreshold = pct === 0 ? 0.0 : Math.pow(pct / 100, 1.7) * 0.08;
-      gateValue.textContent = pct === 0 ? 'Desligado' : `${pct}%`;
+      gateValue.textContent = pct === 0 ? 'Off' : `${pct}%`;
 
       const markerPct = Math.min(100, Math.round(gateThreshold * 280));
       gateMarker.style.left = `${markerPct}%`;
@@ -829,15 +829,15 @@
 
     function toggleMute() {
       isMuted = !isMuted;
-      muteBtn.textContent = isMuted ? 'Desmutar' : 'Mutar';
+      muteBtn.textContent = isMuted ? 'Unmute' : 'Mute';
       muteBtn.classList.toggle('is-muted', isMuted);
       if (workletNode) workletNode.port.postMessage({ muted: isMuted });
-      if (isConnected) setStatus(isMuted ? 'Mutado' : 'Transmitindo', isMuted ? 'muted' : 'connected');
+      if (isConnected) setStatus(isMuted ? 'Muted' : 'Transmitting', isMuted ? 'muted' : 'connected');
     }
 
     function setMonitor(enabled) {
       isMonitoring = enabled;
-      monitorBtn.textContent = isMonitoring ? 'Ouvindo no notebook' : 'Ouvir minha voz';
+      monitorBtn.textContent = isMonitoring ? 'Listening on laptop' : 'Listen to my voice';
       monitorBtn.classList.toggle('active', isMonitoring);
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: 'monitor', enabled: isMonitoring }));
@@ -876,7 +876,7 @@
       pingTimer = setInterval(sendPing, 2000);
     }
 
-    function stopAll(reasonText = 'Desconectado', statusClass = 'disconnected') {
+    function stopAll(reasonText = 'Disconnected', statusClass = 'disconnected') {
       isConnected = false;
       isMuted = false;
       stopPingLoop();
@@ -908,10 +908,10 @@
       releaseWakeLock();
       meterBar.style.width = '0%';
       meterBar.classList.remove('gated');
-      toggleBtn.textContent = 'Conectar Microfone';
+      toggleBtn.textContent = 'Connect Microphone';
       toggleBtn.classList.remove('active');
       muteBtn.disabled = true;
-      muteBtn.textContent = 'Mutar';
+      muteBtn.textContent = 'Mute';
       muteBtn.classList.remove('is-muted');
       monitorBtn.disabled = true;
       setMonitor(false);
@@ -991,12 +991,12 @@
 
     async function startStreaming() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setStatus('Microfone indisponível (use HTTPS)', 'error');
+        setStatus('Microphone unavailable (use HTTPS)', 'error');
         return;
       }
 
       try {
-        setStatus('Solicitando microfone...', 'disconnected');
+        setStatus('Requesting microphone...', 'disconnected');
         mediaStream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
@@ -1025,24 +1025,24 @@
           else setupFallbackNode(audioCtx, dspOutput);
 
           isConnected = true;
-          toggleBtn.textContent = 'Desconectar';
+          toggleBtn.textContent = 'Disconnect';
           toggleBtn.classList.add('active');
           muteBtn.disabled = false;
           monitorBtn.disabled = false;
-          setStatus('Transmitindo', 'connected');
+          setStatus('Transmitting', 'connected');
           startPingLoop();
           acquireWakeLock();
         };
 
         ws.onclose = () => {
-          if (isConnected) stopAll('Conexão encerrada', 'disconnected');
+          if (isConnected) stopAll('Connection closed', 'disconnected');
         };
 
         ws.onerror = () => {
-          stopAll('Erro na conexão WebSocket', 'error');
+          stopAll('WebSocket connection error', 'error');
         };
       } catch (err) {
-        stopAll(err && err.message ? 'Permissão negada / indisponível' : 'Erro ao acessar microfone', 'error');
+        stopAll(err && err.message ? 'Permission denied / unavailable' : 'Error accessing microphone', 'error');
       }
     }
 
@@ -1082,10 +1082,10 @@
       applyVoiceFilterSettings();
       applyTrackConstraints();
 
-      resetBtn.textContent = 'Padrões restaurados';
+      resetBtn.textContent = 'Defaults restored';
       clearTimeout(resetFeedbackTimer);
       resetFeedbackTimer = setTimeout(() => {
-        resetBtn.textContent = 'Restaurar padrões';
+        resetBtn.textContent = 'Reset to defaults';
       }, 1500);
     });
 

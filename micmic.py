@@ -134,7 +134,7 @@ class AudioBridge:
                 "pactl", "load-module", "module-remap-source",
                 f"master={SINK_NAME}.monitor",
                 f"source_name={SOURCE_NAME}",
-                'source_properties=device.description="MicMic_(Celular)"',
+                'source_properties=device.description="MicMic_(Phone)"',
             ],
             text=True,
         ).strip()
@@ -502,19 +502,19 @@ class MicMicHandler(BaseHTTPRequestHandler):
             pass
 
         remote = self.client_address[0]
-        print(f"[WS] Celular conectado: {remote}")
+        print(f"[WS] Phone connected: {remote}")
 
         client = WebSocketClient(self.rfile, self.wfile, self.connection)
         server: MicMicHTTPServer = self.server  # type: ignore[assignment]
 
         with server.client_lock:
             if server.active_client is not None and server.active_client is not client:
-                print("[WS] Substituindo conexão anterior.")
+                print("[WS] Replacing previous connection.")
                 server.active_client.close(force=True)
             server.active_client = client
 
         try:
-            client.send_text(json.dumps({"type": "ready", "message": "Conectado ao MicMic"}))
+            client.send_text(json.dumps({"type": "ready", "message": "Connected to MicMic"}))
             for payload, is_binary in client.iter_messages():
                 if is_binary:
                     server.audio_bridge.write_audio(payload)
@@ -523,7 +523,7 @@ class MicMicHandler(BaseHTTPRequestHandler):
         except (OSError, ValueError):
             pass
         finally:
-            print(f"[WS] Celular desconectado: {remote}")
+            print(f"[WS] Phone disconnected: {remote}")
             with server.client_lock:
                 if server.active_client is client:
                     server.active_client = None
@@ -541,7 +541,7 @@ class MicMicHandler(BaseHTTPRequestHandler):
         msg_type = msg.get("type")
         if msg_type == "config" and msg.get("sampleRate"):
             rate = int(msg["sampleRate"])
-            print(f"[Audio] Sample rate do celular: {rate} Hz")
+            print(f"[Audio] Phone sample rate: {rate} Hz")
             server.audio_bridge.start_stream(rate)
         elif msg_type == "ping":
             client.send_text(json.dumps({"type": "pong", "ts": msg.get("ts")}))
@@ -569,7 +569,7 @@ def main() -> None:
         if shutdown_event.is_set():
             return
         shutdown_event.set()
-        print("\nEncerrando MicMic e removendo microfone virtual...")
+        print("\nShutting down MicMic and removing virtual microphone...")
         with httpd.client_lock:
             if httpd.active_client is not None:
                 httpd.active_client.close(force=True)
@@ -579,16 +579,16 @@ def main() -> None:
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
 
-    print("\n=== MicMic (Microfone Wi-Fi em Python) ativo! ===")
-    print('Microfone virtual criado: "MicMic (Celular)"')
-    print("\nAbra um destes endereços no navegador do seu celular (na mesma rede Wi-Fi):")
+    print("\n=== MicMic (Wi-Fi Microphone) running! ===")
+    print('Virtual microphone created: "MicMic (Phone)"')
+    print("\nOpen one of these URLs in your phone's browser (on the same Wi-Fi network):")
     if not ips:
         print(f"  https://localhost:{PORT}")
     else:
         for ip in ips:
             print(f"  https://{ip}:{PORT}")
-    print("\nDica: na primeira vez, aceite o aviso de certificado autoassinado no navegador.")
-    print("Pressione Ctrl+C para encerrar.\n")
+    print("\nTip: on first visit, accept the self-signed certificate warning in your browser.")
+    print("Press Ctrl+C to stop.\n")
 
     try:
         httpd.serve_forever()

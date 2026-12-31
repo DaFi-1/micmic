@@ -14,7 +14,7 @@
 python3 micmic.py
 ```
 
-Open `https://<IP>:8443` on your phone's browser and select **`MicMic (Celular)`** on your laptop.
+Open `https://<IP>:8443` on your phone's browser and select **`MicMic (Phone)`** on your laptop.
 
 ### Interface
 
