@@ -8,14 +8,6 @@
 
 ---
 
-### Interface
-
-<p align="center">
-  <img src="assets/screen-main.png" alt="Main screen" width="260">
-  &nbsp;&nbsp;
-  <img src="assets/screen-tutorial.png" alt="Tutorial modal" width="260">
-</p>
-
 ### Usage
 
 ```bash
@@ -23,3 +15,11 @@ python3 micmic.py
 ```
 
 Open `https://<IP>:8443` on your phone's browser and select **`MicMic (Celular)`** on your laptop.
+
+### Interface
+
+<p align="center">
+  <img src="assets/screen-main.png" alt="Main screen" width="260">
+  &nbsp;&nbsp;
+  <img src="assets/screen-tutorial.png" alt="Tutorial modal" width="260">
+</p>
