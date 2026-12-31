@@ -1,10 +1,6 @@
-<p align="center">
-  <img src="assets/banner.png" alt="MicMic Banner" width="100%">
-</p>
+![MicMic Banner](assets/banner.png)
 
-<p align="center">
-  Turn your smartphone over Wi-Fi into a virtual microphone for Linux — using only Python 3 and a web browser.
-</p>
+Turn your smartphone over Wi-Fi into a virtual microphone for Linux — using only Python 3 and a web browser.
 
 ---
 
@@ -18,8 +14,4 @@ Open `https://<IP>:8443` on your phone's browser and select **`MicMic (Phone)`**
 
 ### Interface
 
-<p align="center">
-  <img src="assets/screen-main.png" alt="Main screen" width="260">
-  &nbsp;&nbsp;
-  <img src="assets/screen-tutorial.png" alt="Tutorial modal" width="260">
-</p>
+![Main screen](assets/screen-main.png) ![Tutorial modal](assets/screen-tutorial.png)
