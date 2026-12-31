@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MicMic</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #000000;
+      color: #e5e5e5;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 463px;
+      background: #070707;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f5f5f5;
+      text-align: center;
+    }
+
+    .help-btn {
+      position: absolute;
+      right: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #121212;
+      color: #a3a3a3;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+
+    .help-btn:active {
+      transform: scale(0.94);
+      background: #1c1c1c;
+      color: #f5f5f5;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status {
+      flex: 1;
+      text-align: center;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #0f0f0f;
+      color: #8a8a8a;
+    }
+
+    .ping-badge {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #0f0f0f;
+      color: #666666;
+      white-space: nowrap;
+    }
+
+    .ping-badge.good { color: #4ade80; }
+    .ping-badge.warn { color: #fbbf24; }
+    .ping-badge.bad { color: #f87171; }
+
+    .status.connected { background: #0b1910; color: #4ade80; }
+    .status.muted { background: #1a1408; color: #fbbf24; }
+    .status.error { background: #1c0b0b; color: #f87171; }
+
+    .meter-wrap {
+      position: relative;
+      height: 10px;
+      background: #111111;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #eab308 75%, #ef4444);
+      transition: width 60ms linear, opacity 80ms linear;
+    }
+
+    .meter-bar.gated { opacity: 0.3; }
+    .meter-bar.clip { background: #ef4444; }
+
+    .ping-badge.clip {
+      background: #2a0b0b;
+      color: #f87171;
+    }
+
+    .gate-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #e5e5e5;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 13px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn.primary { background: #141414; color: #f5f5f5; }
+
+    .btn.primary.active {
+      background: #1f0d0d;
+      border-color: rgba(248, 113, 113, 0.25);
+      color: #f87171;
+    }
+
+    .btn.secondary {
+      background: #111111;
+      color: #a3a3a3;
+      min-width: 92px;
+    }
+
+    .btn.secondary.is-muted {
+      background: #1f1708;
+      border-color: rgba(251, 191, 36, 0.25);
+      color: #fbbf24;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #8a8a8a;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #737373;
+      height: 24px;
+      background: transparent;
+    }
+
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 12px;
+      background: #0d0d0d;
+      border-radius: 12px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #a3a3a3;
+      cursor: pointer;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #181818;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-item input[type="checkbox"]::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #666666;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .toggle-item input[type="checkbox"]:checked { background: #0f291a; }
+
+    .toggle-item input[type="checkbox"]:checked::after {
+      transform: translateX(16px);
+      background: #4ade80;
+    }
+
+    .reset-btn {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0d0d0d;
+      color: #737373;
+      font-size: 0.8rem;
+    }
+
+    .eq-box {
+      background: #0d0d0d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eq-title {
+      font-size: 0.8rem;
+      color: #a3a3a3;
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .eq-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #737373;
+    }
+
+    .eq-col span:last-of-type { color: #a3a3a3; }
+
+    .reset-btn:active { color: #e5e5e5; }
+
+    .monitor-btn {
+      width: 100%;
+      padding: 10px 14px;
+      background: #101010;
+      color: #a3a3a3;
+      font-size: 0.82rem;
+    }
+
+    .monitor-btn.active {
+      background: #0b1929;
+      border-color: rgba(96, 165, 250, 0.3);
+      color: #60a5fa;
+    }
+
+    .modal-backdrop[hidden] { display: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 468px;
+      max-height: 86dvh;
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f5f5f5;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      background: #141414;
+      color: #a3a3a3;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .help-item {
+      background: #111111;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .help-item strong { font-size: 0.82rem; color: #e5e5e5; }
+    .help-item p { font-size: 0.76rem; color: #737373; line-height: 1.4; }
+    .modal-ok { width: 100%; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="top-bar">
+      <h1>MicMic</h1>
+      <button id="helpBtn" class="help-btn" type="button" aria-label="Tutorial e ajuda">?</button>
+    </header>
+
+    <div class="status-row">
+      <div id="statusBadge" class="status disconnected">Desconectado</div>
+      <div id="pingBadge" class="ping-badge">-- ms</div>
+    </div>
+
+    <div class="meter-wrap" aria-label="Nível do microfone">
+      <div id="meterBar" class="meter-bar"></div>
+      <div id="gateMarker" class="gate-marker" title="Limite do Noise Gate"></div>
+    </div>
+
+    <div class="controls">
+      <button id="toggleBtn" class="btn primary" type="button">Conectar Microfone</button>
+      <button id="muteBtn" class="btn secondary" type="button" disabled>Mutar</button>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Ganho</span>
+        <span id="gainValue">100%</span>
+      </div>
+      <input id="gainSlider" type="range" min="0" max="200" value="100">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Noise Gate</span>
+        <span id="gateValue">20%</span>
+      </div>
+      <input id="gateSlider" type="range" min="0" max="100" value="20">
+    </div>
+
+    <div class="toggles" aria-label="Filtros de áudio">
+      <label class="toggle-item">
+        <span>Filtro de Voz (120Hz–6.5kHz)</span>
+        <input id="voiceFilterToggle" type="checkbox" checked>
+      </label>
+      <label class="toggle-item">
+        <span>Supressão de Ruído</span>
+        <input id="nsToggle" type="checkbox" checked>
+      </label>
+      <label class="toggle-item">
+        <span>Ganho Automático (AGC)</span>
+        <input id="agcToggle" type="checkbox">
+      </label>
+    </div>
+
+    <div class="eq-box">
+      <div class="eq-title">Timbre, EQ e Tom (Pitch)</div>
+      <div class="eq-grid">
+        <div class="eq-col">
+          <span>Graves</span>
+          <input id="bassSlider" type="range" min="-12" max="12" value="0">
+          <span id="bassValue">0 dB</span>
+        </div>
+        <div class="eq-col">
+          <span>Médios</span>
+          <input id="midSlider" type="range" min="-12" max="12" value="0">
+          <span id="midValue">0 dB</span>
+        </div>
+        <div class="eq-col">
+          <span>Agudos</span>
+          <input id="trebleSlider" type="range" min="-12" max="12" value="0">
+          <span id="trebleValue">0 dB</span>
+        </div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Tom da voz (Pitch)</span>
+          <span id="pitchValue">Normal</span>
+        </div>
+        <input id="pitchSlider" type="range" min="-6" max="6" value="0" step="1">
+      </div>
+    </div>
+
+    <button id="monitorBtn" class="btn monitor-btn" type="button" disabled>Ouvir minha voz</button>
+    <button id="resetBtn" class="btn reset-btn" type="button">Restaurar padrões</button>
+  </main>
+
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Como usar o MicMic</h2>
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="help-item">
+          <strong>Conectar / Mutar</strong>
+          <p>Inicia o envio de áudio para o notebook ou silencia sua voz rapidamente sem desconectar.</p>
+        </div>
+        <div class="help-item">
+          <strong>Barra de Nível e Ping (ms)</strong>
+          <p>Mostra o volume captado em tempo real e o atraso da rede Wi-Fi até o notebook.</p>
+        </div>
+        <div class="help-item">
+          <strong>Ganho</strong>
+          <p>Aumenta ou diminui o volume do microfone (100% é o padrão).</p>
+        </div>
+        <div class="help-item">
+          <strong>Noise Gate (tracinho branco)</strong>
+          <p>Corta o som abaixo do marcador branco. Fique em silêncio e ajuste o marcador logo acima do ruído do ambiente.</p>
+        </div>
+        <div class="help-item">
+          <strong>Filtro de Voz (120Hz–6.5kHz)</strong>
+          <p>Remove graves de vento/ventilador, suaviza picos de volume e realça a clareza da fala.</p>
+        </div>
+        <div class="help-item">
+          <strong>Supressão de Ruído</strong>
+          <p>Usa o filtro nativo do celular para reduzir barulhos constantes de fundo.</p>
+        </div>
+        <div class="help-item">
+          <strong>Ganho Automático (AGC)</strong>
+          <p>Sobe o volume sozinho quando você fala baixo, mas pode amplificar ruído do ambiente (recomendado deixar desligado).</p>
+        </div>
+        <div class="help-item">
+          <strong>Timbre, EQ e Tom (Pitch)</strong>
+          <p>Ajusta Graves, Médios e Agudos da sua voz, e permite deixar o tom mais grave ou mais agudo. Se o ping ficar vermelho com "CLIP", reduza o Ganho.</p>
+        </div>
+        <div class="help-item">
+          <strong>Ouvir minha voz</strong>
+          <p>Ativa o retorno da sua voz no fone do notebook para você testar e ajustar o áudio.</p>
+        </div>
+      </div>
+      <button id="modalOkBtn" class="btn primary modal-ok" type="button">Entendi</button>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const WORKLET_SOURCE = `
+      class MicCaptureProcessor extends AudioWorkletProcessor {
+        constructor() {
+          super();
+          this.bufferSize = 1024;
+          this.buffer = new Float32Array(this.bufferSize);
+          this.offset = 0;
+          this.gain = 1.0;
+          this.muted = false;
+          this.gateThreshold = 0.0;
+          this.gateHoldBlocks = 0;
+          this.maxHoldBlocks = 8;
+          this.gateEnvelope = 1.0;
+          this.pitchSemitones = 0;
+          this.ringSize = 4096;
+          this.ring = new Float32Array(this.ringSize);
+          this.writePos = 0;
+          this.readPhase = 0;
+
+          this.port.onmessage = (event) => {
+            const msg = event.data;
+            if (typeof msg.gain === 'number') this.gain = msg.gain;
+            if (typeof msg.muted === 'boolean') this.muted = msg.muted;
+            if (typeof msg.gateThreshold === 'number') this.gateThreshold = msg.gateThreshold;
+            if (typeof msg.pitchSemitones === 'number') {
+              if (msg.pitchSemitones === 0 && this.pitchSemitones !== 0) this.ring.fill(0);
+              this.pitchSemitones = msg.pitchSemitones;
+            }
+          };
+        }
+
+        process(inputs) {
+          const input = inputs[0];
+          if (!input || !input[0]) return true;
+          const channel = input[0];
+          for (let i = 0; i < channel.length; i++) {
+            this.buffer[this.offset++] = channel[i];
+            if (this.offset >= this.bufferSize) this._flush();
+          }
+          return true;
+        }
+
+        _pitchShift(sample) {
+          const N = 1024;
+          const mask = this.ringSize - 1;
+          this.ring[this.writePos] = sample;
+          const rate = Math.pow(2, this.pitchSemitones / 12);
+          this.readPhase = (this.readPhase + (1 - rate)) % N;
+          if (this.readPhase < 0) this.readPhase += N;
+
+          const p1 = (this.writePos - N + this.readPhase + this.ringSize) & mask;
+          const p2 = (p1 + (N >> 1)) & mask;
+          const i1 = Math.floor(p1);
+          const f1 = p1 - i1;
+          const s1 = this.ring[i1] * (1 - f1) + this.ring[(i1 + 1) & mask] * f1;
+
+          const i2 = Math.floor(p2);
+          const f2 = p2 - i2;
+          const s2 = this.ring[i2] * (1 - f2) + this.ring[(i2 + 1) & mask] * f2;
+
+          const w1 = 0.5 - 0.5 * Math.cos((2 * Math.PI * this.readPhase) / N);
+          const w2 = 1 - w1;
+          this.writePos = (this.writePos + 1) & mask;
+          return s1 * w1 + s2 * w2;
+        }
+
+        _flush() {
+          const pcm = new Int16Array(this.bufferSize);
+          let sumSq = 0;
+          let clipped = false;
+
+          if (!this.muted) {
+            for (let i = 0; i < this.bufferSize; i++) {
+              let s = this.buffer[i] * this.gain;
+              if (s > 1) s = 1;
+              else if (s < -1) s = -1;
+              sumSq += s * s;
+            }
+          }
+
+          const rms = this.muted ? 0 : Math.sqrt(sumSq / this.bufferSize);
+          let gateOpen = true;
+
+          if (this.gateThreshold > 0) {
+            if (rms >= this.gateThreshold) {
+              this.gateHoldBlocks = this.maxHoldBlocks;
+            } else if (this.gateHoldBlocks > 0) {
+              this.gateHoldBlocks--;
+            } else {
+              gateOpen = false;
+            }
+          }
+
+          if (!this.muted) {
+            let targetEnv = gateOpen ? 1.0 : 0.0;
+            if (gateOpen && this.gateThreshold > 0 && rms < this.gateThreshold * 1.8) {
+              const ratio = Math.max(0.15, (rms - this.gateThreshold * 0.5) / (this.gateThreshold * 1.3));
+              targetEnv = Math.min(1.0, ratio);
+            }
+            const step = (targetEnv - this.gateEnvelope) / this.bufferSize;
+            const usePitch = this.pitchSemitones !== 0;
+            for (let i = 0; i < this.bufferSize; i++) {
+              this.gateEnvelope += step;
+              let sample = this.buffer[i] * this.gain * this.gateEnvelope;
+              if (usePitch) sample = this._pitchShift(sample);
+              if (Math.abs(sample) >= 0.99) clipped = true;
+              if (sample > 1) sample = 1;
+              else if (sample < -1) sample = -1;
+              pcm[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+            }
+          }
+
+          this.port.postMessage({ pcm: pcm.buffer, level: rms, gateOpen, clipped }, [pcm.buffer]);
+          this.offset = 0;
+        }
+      }
+      registerProcessor('mic-capture-processor', MicCaptureProcessor);
+    `;
+
+    const toggleBtn = document.getElementById('toggleBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const gainSlider = document.getElementById('gainSlider');
+    const gainValue = document.getElementById('gainValue');
+    const gateSlider = document.getElementById('gateSlider');
+    const gateValue = document.getElementById('gateValue');
+    const voiceFilterToggle = document.getElementById('voiceFilterToggle');
+    const nsToggle = document.getElementById('nsToggle');
+    const agcToggle = document.getElementById('agcToggle');
+    const statusBadge = document.getElementById('statusBadge');
+    const pingBadge = document.getElementById('pingBadge');
+    const meterBar = document.getElementById('meterBar');
+    const gateMarker = document.getElementById('gateMarker');
+    const bassSlider = document.getElementById('bassSlider');
+    const bassValue = document.getElementById('bassValue');
+    const midSlider = document.getElementById('midSlider');
+    const midValue = document.getElementById('midValue');
+    const trebleSlider = document.getElementById('trebleSlider');
+    const trebleValue = document.getElementById('trebleValue');
+    const pitchSlider = document.getElementById('pitchSlider');
+    const pitchValue = document.getElementById('pitchValue');
+    const monitorBtn = document.getElementById('monitorBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const helpBtn = document.getElementById('helpBtn');
+    const helpModal = document.getElementById('helpModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalOkBtn = document.getElementById('modalOkBtn');
+
+    let ws = null;
+    let audioCtx = null;
+    let mediaStream = null;
+    let workletNode = null;
+    let scriptNode = null;
+    let highPassNode = null;
+    let lowPassNode = null;
+    let bassEqNode = null;
+    let midEqNode = null;
+    let trebleEqNode = null;
+    let presenceEqNode = null;
+    let compressorNode = null;
+    let wakeLock = null;
+    let pingTimer = null;
+    let clipTimer = null;
+    let lastPingMs = null;
+    let isConnected = false;
+    let isMuted = false;
+    let isMonitoring = false;
+    let gain = 1.0;
+    let gateThreshold = 0.0;
+    let pitchSemitones = 0;
+    let fallbackHoldBlocks = 0;
+
+    function setStatus(text, stateClass) {
+      statusBadge.textContent = text;
+      statusBadge.className = `status ${stateClass}`;
+    }
+
+    function setPing(rttMs) {
+      lastPingMs = rttMs;
+      if (clipTimer) return;
+      if (rttMs === null) {
+        pingBadge.textContent = '-- ms';
+        pingBadge.className = 'ping-badge';
+        return;
+      }
+      pingBadge.textContent = `${rttMs} ms`;
+      if (rttMs < 25) pingBadge.className = 'ping-badge good';
+      else if (rttMs < 60) pingBadge.className = 'ping-badge warn';
+      else pingBadge.className = 'ping-badge bad';
+    }
+
+    function triggerClipAlert() {
+      meterBar.classList.add('clip');
+      pingBadge.textContent = 'CLIP!';
+      pingBadge.className = 'ping-badge clip';
+      clearTimeout(clipTimer);
+      clipTimer = setTimeout(() => {
+        clipTimer = null;
+        meterBar.classList.remove('clip');
+        setPing(lastPingMs);
+      }, 650);
+    }
+
+    function updateEq() {
+      const bands = [
+        [bassSlider, bassValue, bassEqNode],
+        [midSlider, midValue, midEqNode],
+        [trebleSlider, trebleValue, trebleEqNode],
+      ];
+      const now = audioCtx ? audioCtx.currentTime : 0;
+      for (const [slider, label, node] of bands) {
+        const val = Number(slider.value);
+        label.textContent = `${val > 0 ? '+' : ''}${val} dB`;
+        if (audioCtx && node) node.gain.setTargetAtTime(val, now, 0.02);
+      }
+    }
+
+    function updatePitch() {
+      pitchSemitones = Number(pitchSlider.value);
+      pitchValue.textContent = pitchSemitones === 0
+        ? 'Normal'
+        : `${pitchSemitones > 0 ? '+' : ''}${pitchSemitones} st`;
+      if (workletNode) workletNode.port.postMessage({ pitchSemitones });
+    }
+
+    function updateGain() {
+      gain = Number(gainSlider.value) / 100;
+      gainValue.textContent = `${gainSlider.value}%`;
+      if (workletNode) workletNode.port.postMessage({ gain });
+    }
+
+    function updateGate() {
+      const pct = Number(gateSlider.value);
+      gateThreshold = pct === 0 ? 0.0 : Math.pow(pct / 100, 1.7) * 0.08;
+      gateValue.textContent = pct === 0 ? 'Desligado' : `${pct}%`;
+
+      const markerPct = Math.min(100, Math.round(gateThreshold * 280));
+      gateMarker.style.left = `${markerPct}%`;
+      gateMarker.style.opacity = pct === 0 ? '0' : '0.85';
+
+      if (workletNode) workletNode.port.postMessage({ gateThreshold });
+    }
+
+    function applyVoiceFilterSettings() {
+      if (!highPassNode || !lowPassNode || !presenceEqNode || !compressorNode || !audioCtx) return;
+      const enabled = voiceFilterToggle.checked;
+      const now = audioCtx.currentTime;
+
+      highPassNode.frequency.setTargetAtTime(enabled ? 120 : 10, now, 0.02);
+      lowPassNode.frequency.setTargetAtTime(enabled ? 6500 : 20000, now, 0.02);
+      presenceEqNode.gain.setTargetAtTime(enabled ? 2.0 : 0, now, 0.02);
+      compressorNode.ratio.setTargetAtTime(enabled ? 2.5 : 1, now, 0.02);
+    }
+
+    async function applyTrackConstraints() {
+      if (!mediaStream) return;
+      const [track] = mediaStream.getAudioTracks();
+      if (!track || !track.applyConstraints) return;
+      try {
+        await track.applyConstraints({
+          echoCancellation: false,
+          noiseSuppression: nsToggle.checked,
+          autoGainControl: agcToggle.checked,
+        });
+      } catch (_) {}
+    }
+
+    function buildDspChain(ctx, sourceNode) {
+      highPassNode = ctx.createBiquadFilter();
+      highPassNode.type = 'highpass';
+      highPassNode.Q.value = 0.8;
+
+      lowPassNode = ctx.createBiquadFilter();
+      lowPassNode.type = 'lowpass';
+      lowPassNode.Q.value = 0.7;
+
+      bassEqNode = ctx.createBiquadFilter();
+      bassEqNode.type = 'lowshelf';
+      bassEqNode.frequency.value = 150;
+
+      midEqNode = ctx.createBiquadFilter();
+      midEqNode.type = 'peaking';
+      midEqNode.frequency.value = 1200;
+      midEqNode.Q.value = 0.9;
+
+      trebleEqNode = ctx.createBiquadFilter();
+      trebleEqNode.type = 'highshelf';
+      trebleEqNode.frequency.value = 6000;
+
+      presenceEqNode = ctx.createBiquadFilter();
+      presenceEqNode.type = 'peaking';
+      presenceEqNode.frequency.value = 2800;
+      presenceEqNode.Q.value = 1.0;
+
+      compressorNode = ctx.createDynamicsCompressor();
+      compressorNode.threshold.value = -12;
+      compressorNode.knee.value = 10;
+      compressorNode.attack.value = 0.003;
+      compressorNode.release.value = 0.12;
+
+      applyVoiceFilterSettings();
+      updateEq();
+
+      sourceNode.connect(highPassNode);
+      highPassNode.connect(lowPassNode);
+      lowPassNode.connect(bassEqNode);
+      bassEqNode.connect(midEqNode);
+      midEqNode.connect(trebleEqNode);
+      trebleEqNode.connect(presenceEqNode);
+      presenceEqNode.connect(compressorNode);
+      return compressorNode;
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? 'Desmutar' : 'Mutar';
+      muteBtn.classList.toggle('is-muted', isMuted);
+      if (workletNode) workletNode.port.postMessage({ muted: isMuted });
+      if (isConnected) setStatus(isMuted ? 'Mutado' : 'Transmitindo', isMuted ? 'muted' : 'connected');
+    }
+
+    function setMonitor(enabled) {
+      isMonitoring = enabled;
+      monitorBtn.textContent = isMonitoring ? 'Ouvindo no notebook' : 'Ouvir minha voz';
+      monitorBtn.classList.toggle('active', isMonitoring);
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'monitor', enabled: isMonitoring }));
+      }
+    }
+
+    async function acquireWakeLock() {
+      try {
+        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    function stopPingLoop() {
+      if (pingTimer) {
+        clearInterval(pingTimer);
+        pingTimer = null;
+      }
+      setPing(null);
+    }
+
+    function startPingLoop() {
+      stopPingLoop();
+      const sendPing = () => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'ping', ts: performance.now() }));
+        }
+      };
+      sendPing();
+      pingTimer = setInterval(sendPing, 2000);
+    }
+
+    function stopAll(reasonText = 'Desconectado', statusClass = 'disconnected') {
+      isConnected = false;
+      isMuted = false;
+      stopPingLoop();
+
+      if (workletNode) { workletNode.disconnect(); workletNode = null; }
+      if (scriptNode) { scriptNode.disconnect(); scriptNode = null; }
+      highPassNode = null;
+      lowPassNode = null;
+      bassEqNode = null;
+      midEqNode = null;
+      trebleEqNode = null;
+      presenceEqNode = null;
+      compressorNode = null;
+
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      if (ws) {
+        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'stop' }));
+        ws.close();
+        ws = null;
+      }
+
+      releaseWakeLock();
+      meterBar.style.width = '0%';
+      meterBar.classList.remove('gated');
+      toggleBtn.textContent = 'Conectar Microfone';
+      toggleBtn.classList.remove('active');
+      muteBtn.disabled = true;
+      muteBtn.textContent = 'Mutar';
+      muteBtn.classList.remove('is-muted');
+      monitorBtn.disabled = true;
+      setMonitor(false);
+      setStatus(reasonText, statusClass);
+    }
+
+    async function setupWorkletNode(ctx, dspOutput) {
+      const blob = new Blob([WORKLET_SOURCE], { type: 'application/javascript' });
+      const workletUrl = URL.createObjectURL(blob);
+      try {
+        await ctx.audioWorklet.addModule(workletUrl);
+      } finally {
+        URL.revokeObjectURL(workletUrl);
+      }
+      workletNode = new AudioWorkletNode(ctx, 'mic-capture-processor');
+      workletNode.port.postMessage({ gain, muted: isMuted, gateThreshold, pitchSemitones });
+      workletNode.port.onmessage = (event) => {
+        const { pcm, level, gateOpen, clipped } = event.data;
+        if (ws && ws.readyState === WebSocket.OPEN) ws.send(pcm);
+        meterBar.style.width = `${Math.min(100, Math.round(level * 280))}%`;
+        meterBar.classList.toggle('gated', !gateOpen);
+        if (clipped) triggerClipAlert();
+      };
+      dspOutput.connect(workletNode);
+      workletNode.connect(ctx.destination);
+    }
+
+    function setupFallbackNode(ctx, dspOutput) {
+      scriptNode = ctx.createScriptProcessor(1024, 1, 1);
+      scriptNode.onaudioprocess = (e) => {
+        const input = e.inputBuffer.getChannelData(0);
+        const pcm = new Int16Array(input.length);
+        let sumSq = 0;
+        let clipped = false;
+        if (!isMuted) {
+          for (let i = 0; i < input.length; i++) {
+            let s = input[i] * gain;
+            if (s > 1) s = 1;
+            else if (s < -1) s = -1;
+            sumSq += s * s;
+          }
+        }
+        const rms = isMuted ? 0 : Math.sqrt(sumSq / input.length);
+        let gateOpen = true;
+        if (gateThreshold > 0) {
+          if (rms >= gateThreshold) fallbackHoldBlocks = 8;
+          else if (fallbackHoldBlocks > 0) fallbackHoldBlocks--;
+          else gateOpen = false;
+        }
+        if (!isMuted && gateOpen) {
+          for (let i = 0; i < input.length; i++) {
+            let s = input[i] * gain;
+            if (Math.abs(s) >= 0.99) clipped = true;
+            if (s > 1) s = 1;
+            else if (s < -1) s = -1;
+            pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+          }
+        }
+        if (ws && ws.readyState === WebSocket.OPEN) ws.send(pcm.buffer);
+        meterBar.style.width = `${Math.min(100, Math.round(rms * 280))}%`;
+        meterBar.classList.toggle('gated', !gateOpen);
+        if (clipped) triggerClipAlert();
+      };
+      dspOutput.connect(scriptNode);
+      scriptNode.connect(ctx.destination);
+    }
+
+    function handleWsMessage(event) {
+      if (typeof event.data !== 'string') return;
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg.type === 'pong' && typeof msg.ts === 'number') {
+          setPing(Math.max(0, Math.round(performance.now() - msg.ts)));
+        }
+      } catch (_) {}
+    }
+
+    async function startStreaming() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus('Microfone indisponível (use HTTPS)', 'error');
+        return;
+      }
+
+      try {
+        setStatus('Solicitando microfone...', 'disconnected');
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: nsToggle.checked,
+            autoGainControl: agcToggle.checked,
+            channelCount: 1,
+          },
+          video: false,
+        });
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass({ latencyHint: 'interactive' });
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+        const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${wsProtocol}//${location.host}`);
+        ws.binaryType = 'arraybuffer';
+        ws.onmessage = handleWsMessage;
+
+        ws.onopen = async () => {
+          ws.send(JSON.stringify({ type: 'config', sampleRate: audioCtx.sampleRate }));
+          const source = audioCtx.createMediaStreamSource(mediaStream);
+          const dspOutput = buildDspChain(audioCtx, source);
+
+          if (audioCtx.audioWorklet) await setupWorkletNode(audioCtx, dspOutput);
+          else setupFallbackNode(audioCtx, dspOutput);
+
+          isConnected = true;
+          toggleBtn.textContent = 'Desconectar';
+          toggleBtn.classList.add('active');
+          muteBtn.disabled = false;
+          monitorBtn.disabled = false;
+          setStatus('Transmitindo', 'connected');
+          startPingLoop();
+          acquireWakeLock();
+        };
+
+        ws.onclose = () => {
+          if (isConnected) stopAll('Conexão encerrada', 'disconnected');
+        };
+
+        ws.onerror = () => {
+          stopAll('Erro na conexão WebSocket', 'error');
+        };
+      } catch (err) {
+        stopAll(err && err.message ? 'Permissão negada / indisponível' : 'Erro ao acessar microfone', 'error');
+      }
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (isConnected) stopAll();
+      else startStreaming();
+    });
+
+    muteBtn.addEventListener('click', toggleMute);
+    monitorBtn.addEventListener('click', () => setMonitor(!isMonitoring));
+    gainSlider.addEventListener('input', updateGain);
+    gateSlider.addEventListener('input', updateGate);
+    voiceFilterToggle.addEventListener('change', applyVoiceFilterSettings);
+    nsToggle.addEventListener('change', applyTrackConstraints);
+    agcToggle.addEventListener('change', applyTrackConstraints);
+    bassSlider.addEventListener('input', updateEq);
+    midSlider.addEventListener('input', updateEq);
+    trebleSlider.addEventListener('input', updateEq);
+    pitchSlider.addEventListener('input', updatePitch);
+
+    let resetFeedbackTimer = null;
+    resetBtn.addEventListener('click', () => {
+      gainSlider.value = '100';
+      gateSlider.value = '20';
+      bassSlider.value = '0';
+      midSlider.value = '0';
+      trebleSlider.value = '0';
+      pitchSlider.value = '0';
+      voiceFilterToggle.checked = true;
+      nsToggle.checked = true;
+      agcToggle.checked = false;
+
+      updateGain();
+      updateGate();
+      updateEq();
+      updatePitch();
+      applyVoiceFilterSettings();
+      applyTrackConstraints();
+
+      resetBtn.textContent = 'Padrões restaurados';
+      clearTimeout(resetFeedbackTimer);
+      resetFeedbackTimer = setTimeout(() => {
+        resetBtn.textContent = 'Restaurar padrões';
+      }, 1500);
+    });
+
+    function openHelpModal() { helpModal.hidden = false; }
+    function closeHelpModal() { helpModal.hidden = true; }
+
+    helpBtn.addEventListener('click', openHelpModal);
+    closeModalBtn.addEventListener('click', closeHelpModal);
+    modalOkBtn.addEventListener('click', closeHelpModal);
+    helpModal.addEventListener('click', (event) => {
+      if (event.target === helpModal) closeHelpModal();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !helpModal.hidden) closeHelpModal();
+    });
+
+    updateGate();
+  </script>
+</body>
+</html>
