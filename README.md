@@ -3,29 +3,29 @@
 </p>
 
 <p align="center">
-  Transforme seu celular conectado no Wi-Fi em um microfone virtual para Linux — usando apenas Python 3 e o navegador.
+  Turn your smartphone over Wi-Fi into a virtual microphone for Linux — using only Python 3 and a web browser.
 </p>
 
 ---
 
-### O que faz
+### Features
 
-* Cria automaticamente o microfone virtual **`MicMic (Celular)`** no PipeWire / PulseAudio.
-* Transmite áudio em tempo real via **HTTPS + WebSocket** sem instalar app no celular.
-* Processamento direto no navegador: **Noise Gate**, **Filtro de Voz**, **EQ de 3 bandas**, **Pitch**, **Clipping** e retorno no fone do notebook.
+* Automatically creates a virtual **`MicMic (Celular)`** microphone on PipeWire / PulseAudio.
+* Real-time audio streaming over **HTTPS + WebSocket** with no mobile app installation required.
+* In-browser audio processing: **Noise Gate**, **Voice Filter**, **3-Band EQ**, **Pitch Shifter**, **Clipping** alert, and laptop headphone monitoring.
 
 ### Interface
 
 <p align="center">
-  <img src="assets/screen-main.png" alt="Tela principal" width="260">
+  <img src="assets/screen-main.png" alt="Main screen" width="260">
   &nbsp;&nbsp;
-  <img src="assets/screen-tutorial.png" alt="Modal de tutorial" width="260">
+  <img src="assets/screen-tutorial.png" alt="Tutorial modal" width="260">
 </p>
 
-### Como usar
+### Usage
 
 ```bash
 python3 micmic.py
 ```
 
-Abra o endereço `https://<IP>:8443` no celular e selecione **`MicMic (Celular)`** no notebook.
+Open `https://<IP>:8443` on your phone's browser and select **`MicMic (Celular)`** on your laptop.
