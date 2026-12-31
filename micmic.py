@@ -318,6 +318,15 @@ def compute_accept_key(ws_key: str) -> str:
     return base64.b64encode(digest).decode("ascii")
 
 
+def _unmask_payload(payload: bytes, mask_key: bytes) -> bytes:
+    """Unmask a WebSocket payload using a single C-level integer XOR."""
+    n = len(payload)
+    repeated_mask = (mask_key * ((n + 3) // 4))[:n]
+    return (
+        int.from_bytes(payload, "little") ^ int.from_bytes(repeated_mask, "little")
+    ).to_bytes(n, "little")
+
+
 def _read_exact(stream: BinaryIO, n: int) -> bytes | None:
     chunks: list[bytes] = []
     remaining = n
@@ -400,7 +409,7 @@ class WebSocketClient:
             return None
 
         if masked and mask_key is not None and length > 0:
-            payload = bytes(b ^ mask_key[i & 3] for i, b in enumerate(payload))
+            payload = _unmask_payload(payload, mask_key)
 
         return fin, opcode, payload
 

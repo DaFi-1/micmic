@@ -12,21 +12,32 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    @keyframes dotDrift {
+      from { background-position: 0 0; }
+      to { background-position: 22px 22px; }
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background-color: #000000;
       background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
       background-size: 22px 22px;
-      background-position: center center;
+      background-position: 0 0;
       color: #e5e5e5;
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 12px;
+      --voice-glow: 0;
+    }
+
+    body.is-connected {
+      animation: dotDrift 14s linear infinite;
     }
 
     .card {
+      position: relative;
       width: 100%;
       max-width: 463px;
       background: #070707;
@@ -36,6 +47,19 @@
       display: flex;
       flex-direction: column;
       gap: 13px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      border-radius: 32px;
+      background: radial-gradient(circle, rgba(74, 222, 128, 0.22) 0%, transparent 70%);
+      opacity: var(--voice-glow);
+      transform: scale(calc(0.96 + var(--voice-glow) * 0.08));
+      transition: opacity 90ms linear, transform 90ms linear;
+      pointer-events: none;
+      z-index: -1;
     }
 
     .top-bar {
@@ -123,9 +147,12 @@
 
     .meter-bar {
       height: 100%;
-      width: 0%;
+      width: 100%;
+      transform: scaleX(0);
+      transform-origin: left center;
       background: linear-gradient(90deg, #22c55e, #eab308 75%, #ef4444);
-      transition: width 60ms linear, opacity 80ms linear;
+      transition: transform 60ms linear, opacity 80ms linear;
+      will-change: transform;
     }
 
     .meter-bar.gated { opacity: 0.3; }
@@ -694,6 +721,13 @@
       statusBadge.className = `status ${stateClass}`;
     }
 
+    function updateLevelVisuals(level, gateOpen) {
+      const normalized = Math.min(1, level * 2.8);
+      meterBar.style.transform = `scaleX(${normalized.toFixed(3)})`;
+      meterBar.classList.toggle('gated', !gateOpen);
+      const glow = isConnected && !isMuted && gateOpen ? normalized * 0.9 : 0;
+      document.body.style.setProperty('--voice-glow', glow.toFixed(3));
+    }
     function setPing(rttMs) {
       lastPingMs = rttMs;
       if (clipTimer) return;
@@ -909,7 +943,9 @@
       }
 
       releaseWakeLock();
-      meterBar.style.width = '0%';
+      document.body.classList.remove('is-connected');
+      document.body.style.setProperty('--voice-glow', '0');
+      meterBar.style.transform = 'scaleX(0)';
       meterBar.classList.remove('gated');
       toggleBtn.textContent = 'Connect Microphone';
       toggleBtn.classList.remove('active');
@@ -934,8 +970,7 @@
       workletNode.port.onmessage = (event) => {
         const { pcm, level, gateOpen, clipped } = event.data;
         if (ws && ws.readyState === WebSocket.OPEN) ws.send(pcm);
-        meterBar.style.width = `${Math.min(100, Math.round(level * 280))}%`;
-        meterBar.classList.toggle('gated', !gateOpen);
+        updateLevelVisuals(level, gateOpen);
         if (clipped) triggerClipAlert();
       };
       dspOutput.connect(workletNode);
@@ -974,8 +1009,7 @@
           }
         }
         if (ws && ws.readyState === WebSocket.OPEN) ws.send(pcm.buffer);
-        meterBar.style.width = `${Math.min(100, Math.round(rms * 280))}%`;
-        meterBar.classList.toggle('gated', !gateOpen);
+        updateLevelVisuals(rms, gateOpen);
         if (clipped) triggerClipAlert();
       };
       dspOutput.connect(scriptNode);
@@ -1028,6 +1062,7 @@
           else setupFallbackNode(audioCtx, dspOutput);
 
           isConnected = true;
+          document.body.classList.add('is-connected');
           toggleBtn.textContent = 'Disconnect';
           toggleBtn.classList.add('active');
           muteBtn.disabled = false;
