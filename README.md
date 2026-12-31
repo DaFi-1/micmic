@@ -1,5 +1,3 @@
-<h1 align="center">MicMic</h1>
-
 <p align="center">
   <img src="assets/banner.png" alt="MicMic Banner" width="100%">
 </p>
