@@ -1,7 +1,7 @@
 <h1 align="center">MicMic</h1>
 
 <p align="center">
-  <img src="assets/logo.png" alt="MicMic Logo" width="180">
+  <img src="assets/banner.png" alt="MicMic Banner" width="100%">
 </p>
 
 <p align="center">
